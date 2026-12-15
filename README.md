@@ -36,7 +36,7 @@ Windows (PowerShell) :
 Copy-Item .env.example .env
 ```
 
-Dans `.env`, renseigne le token privé fourni par ton enseignante :
+Dans `.env`, renseigne le token privé que je t'ai fourni par message :
 
 ```dotenv
 CHIFOUMI_TOKEN=votre-token-prive
