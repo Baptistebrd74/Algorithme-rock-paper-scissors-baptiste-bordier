@@ -42,7 +42,7 @@ Dans `.env`, renseigne le token privé que je t'ai fourni par message :
 CHIFOUMI_TOKEN=votre-token-prive
 ```
 
-Ne partage pas ton token. Le fichier `.env` est ignoré par Git.
+Ne partage pas ton token.
 
 ## 3. Règles du challenge
 
