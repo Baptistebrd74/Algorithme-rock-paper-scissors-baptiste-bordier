@@ -65,7 +65,8 @@ Serveur : https://chifoumi.formatrice-ia.fr
 
 ## Fichiers du projet
 
-- `bot.js` : boucle de jeu et stratégie (`chooseSign`).
+- `strategy.js` : stratégie à modifier (`chooseSign`).
+- `bot.js` : boucle de jeu et mémorisation des manches.
 - `api.js` : appels au serveur (`apiRequest`, `getCurrentRound`, `submitSign`).
 - `bot.test.js` : tests de la stratégie.
 - `.env.example` : modèle de configuration.
@@ -80,7 +81,7 @@ Serveur : https://chifoumi.formatrice-ia.fr
 
 ## Modifier la stratégie
 
-Toute la stratégie est dans `chooseSign` dans `bot.js` :
+Toute la stratégie est dans `chooseSign` dans `strategy.js` :
 
 ```js
 function chooseSign(lastSign, random = Math.random) {
@@ -93,7 +94,8 @@ function chooseSign(lastSign, random = Math.random) {
 - La fonction doit renvoyer `rock`, `paper` ou `scissors`, différent de `lastSign`.
 
 Remplacer le corps de cette fonction par votre propre stratégie.
-Le reste du fichier gère l’appel à l’API et peut rester tel quel.
+Le reste de `strategy.js` et les autres fichiers gèrent la boucle et les appels
+à l’API et peuvent rester tels quels.
 
 ## API utilisée
 

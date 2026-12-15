@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {allowedSigns, chooseSign} = require('./bot');
+const {allowedSigns, chooseSign} = require('./strategy');
 
 test('allowedSigns excludes the last played sign', () => {
     assert.deepEqual(allowedSigns('rock'), ['paper', 'scissors']);
