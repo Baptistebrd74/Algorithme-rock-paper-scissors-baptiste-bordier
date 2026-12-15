@@ -1,21 +1,23 @@
 # Chifoumi Challenge — client étudiant
 
 Client minimal pour jouer contre le boss du Chifoumi Challenge API.
-Écrit en JavaScript pour Node.js, sans aucune dépendance à installer.
+Écrit en JavaScript pour Node.js, avec une seule dépendance : `dotenv`
+(pour lire le fichier `.env`).
 
 ## Prérequis
 
 - Node.js 18 ou plus récent (vérifier avec `node --version`).
-
-Aucun `npm install` n’est nécessaire : le client utilise uniquement les
-fonctions intégrées de Node.js.
 
 ## Installation
 
 ```bash
 git clone https://github.com/SixCamille/chifoumapi-client.git
 cd chifoumapi-client
+npm install
 ```
+
+`npm install` installe uniquement `dotenv`, la bibliothèque qui charge le
+fichier `.env`.
 
 ## Configuration
 
@@ -61,6 +63,13 @@ Serveur : https://chifoumi.formatrice-ia.fr
 [manche 30451234] signe joué : paper
 [manche 30451235] signe joué : rock
 ```
+
+## Fichiers du projet
+
+- `bot.js` : boucle de jeu et stratégie (`chooseSign`).
+- `api.js` : appels au serveur (`apiRequest`, `getCurrentRound`, `submitSign`).
+- `bot.test.js` : tests de la stratégie.
+- `.env.example` : modèle de configuration.
 
 ## Règles du jeu
 

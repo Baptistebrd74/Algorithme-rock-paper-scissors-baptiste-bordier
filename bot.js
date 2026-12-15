@@ -1,50 +1,17 @@
 'use strict';
 
 // Client minimal pour le Chifoumi Challenge API.
-// Node.js 18 ou plus récent. Aucune dépendance externe.
+// Node.js 18 ou plus récent. Une seule dépendance : dotenv.
 
-const fs = require('node:fs');
 const path = require('node:path');
+
+require('dotenv').config({path: path.join(__dirname, '.env'), quiet: true});
+
+const {getCurrentRound, submitSign} = require('./api');
 
 const SIGNS = ['rock', 'paper', 'scissors'];
 const DEFAULT_BASE_URL = 'https://chifoumi.formatrice-ia.fr';
 const POLL_INTERVAL_MS = 2000;
-
-function loadEnvFile(filePath = path.join(__dirname, '.env')) {
-    if (!fs.existsSync(filePath)) {
-        return;
-    }
-
-    const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
-
-    for (const line of lines) {
-        const trimmed = line.trim();
-
-        if (trimmed === '' || trimmed.startsWith('#')) {
-            continue;
-        }
-
-        const separator = trimmed.indexOf('=');
-
-        if (separator === -1) {
-            continue;
-        }
-
-        const name = trimmed.slice(0, separator).trim();
-        let value = trimmed.slice(separator + 1).trim();
-
-        if (
-            (value.startsWith('"') && value.endsWith('"')) ||
-            (value.startsWith("'") && value.endsWith("'"))
-        ) {
-            value = value.slice(1, -1);
-        }
-
-        if (name !== '' && process.env[name] === undefined) {
-            process.env[name] = value;
-        }
-    }
-}
 
 function allowedSigns(lastSign) {
     return SIGNS.filter((sign) => sign !== lastSign);
@@ -54,34 +21,6 @@ function allowedSigns(lastSign) {
 function chooseSign(lastSign, random = Math.random) {
     const choices = allowedSigns(lastSign);
     return choices[Math.floor(random() * choices.length)];
-}
-
-async function apiRequest(baseUrl, route, token, options = {}) {
-    const response = await fetch(baseUrl + route, {
-        ...options,
-        headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-            ...(options.body ? {'Content-Type': 'application/json'} : {}),
-            ...(options.headers || {})
-        }
-    });
-    const payload = await response.json();
-
-    if (!response.ok) {
-        const error = new Error(payload.error || `HTTP ${response.status}`);
-        error.status = response.status;
-        throw error;
-    }
-
-    return payload;
-}
-
-async function submitSign(baseUrl, token, sign) {
-    return apiRequest(baseUrl, '/rounds/current/actions', token, {
-        method: 'POST',
-        body: JSON.stringify({sign})
-    });
 }
 
 async function playRound(baseUrl, token, round, session = {lastPlayedSign: null}) {
@@ -113,8 +52,6 @@ async function playRound(baseUrl, token, round, session = {lastPlayedSign: null}
 }
 
 async function run() {
-    loadEnvFile();
-
     const baseUrl = (process.env.CHIFOUMI_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
     const token = (process.env.CHIFOUMI_TOKEN || '').trim();
 
@@ -132,7 +69,7 @@ async function run() {
 
     for (;;) {
         try {
-            const {round} = await apiRequest(baseUrl, '/rounds/current', token);
+            const round = await getCurrentRound(baseUrl, token);
 
             if (round.phase !== 'open') {
                 if (!stoppedMessageShown) {
@@ -163,7 +100,7 @@ async function run() {
     }
 }
 
-module.exports = {SIGNS, allowedSigns, chooseSign, apiRequest, playRound};
+module.exports = {SIGNS, allowedSigns, chooseSign, playRound};
 
 if (require.main === module) {
     run().catch((error) => {
