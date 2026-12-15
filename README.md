@@ -30,15 +30,15 @@ cp .env.example .env
 Contenu de `.env` :
 
 ```
-API_URL=https://chifoumi.formatrice-ia.fr
 CHIFOUMI_TOKEN=votre-token-prive
 ```
 
-- `API_URL` : adresse de l’API (obligatoire, sans valeur par défaut).
 - `CHIFOUMI_TOKEN` : token remis par l’enseignante. Ne jamais le partager ni
   le mettre dans Git (le fichier `.env` est ignoré par Git).
 
 Les variables d’environnement fonctionnent aussi sans fichier `.env`.
+
+L’adresse de l’API est fixée dans `bot.js` par la constante `API_URL`.
 
 ## Lancer le bot
 

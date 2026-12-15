@@ -9,6 +9,7 @@ require('dotenv').config({path: path.join(__dirname, '.env'), quiet: true});
 
 const {getCurrentRound, submitSign} = require('./api');
 
+const API_URL = 'https://chifoumi.formatrice-ia.fr';
 const SIGNS = ['rock', 'paper', 'scissors'];
 const POLL_INTERVAL_MS = 2000;
 
@@ -30,12 +31,7 @@ async function playRound(baseUrl, token, round, session = {lastPlayedSign: null}
 }
 
 async function run() {
-    const baseUrl = (process.env.API_URL || '').trim().replace(/\/$/, '');
     const token = (process.env.CHIFOUMI_TOKEN || '').trim();
-
-    if (!baseUrl) {
-        throw new Error('API_URL est obligatoire (fichier .env ou variable d’environnement).');
-    }
 
     if (!token) {
         throw new Error('CHIFOUMI_TOKEN est obligatoire (fichier .env ou variable d’environnement).');
@@ -47,11 +43,11 @@ async function run() {
     let handledRoundId = null;
     let stoppedMessageShown = false;
 
-    console.log(`Serveur : ${baseUrl}`);
+    console.log(`Serveur : ${API_URL}`);
 
     for (;;) {
         try {
-            const round = await getCurrentRound(baseUrl, token);
+            const round = await getCurrentRound(API_URL, token);
 
             if (round.phase !== 'open') {
                 if (!stoppedMessageShown) {
@@ -59,7 +55,7 @@ async function run() {
                     console.log('[info] Challenge arrêté. En attente du prochain départ...');
                 }
             } else if (round.round_id !== handledRoundId) {
-                const result = await playRound(baseUrl, token, round, session);
+                const result = await playRound(API_URL, token, round, session);
                 handledRoundId = round.round_id;
                 stoppedMessageShown = false;
                 console.log(`[manche ${result.roundId}] signe joué : ${result.sign}`);
