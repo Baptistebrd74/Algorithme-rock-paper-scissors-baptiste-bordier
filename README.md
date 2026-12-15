@@ -1,14 +1,18 @@
-# Chifoumi Challenge — client étudiant
+# Chifoumi Challenge : client étudiant
 
-Client minimal pour jouer contre le boss du Chifoumi Challenge API.
-Écrit en JavaScript pour Node.js, avec une seule dépendance : `dotenv`
-(pour lire le fichier `.env`).
+Développe ton propre algorithme de pierre-feuille-ciseaux pour affronter le boss du challenge.
 
-## Prérequis
+Le client JavaScript gère les échanges avec le serveur. Concentre-toi sur ta stratégie dans `strategy.js`.
 
-- Node.js 18 ou plus récent (vérifier avec `node --version`).
+## 1. Installation
 
-## Installation
+Installe Node.js (version 24 LTS recommandée, 18 minimum pour ce client), puis vérifie ton installation :
+
+```bash
+node --version
+```
+
+Clone le dépôt et installe sa seule dépendance, `dotenv` :
 
 ```bash
 git clone https://github.com/SixCamille/chifoumapi-client.git
@@ -16,72 +20,42 @@ cd chifoumapi-client
 npm install
 ```
 
-`npm install` installe uniquement `dotenv`, la bibliothèque qui charge le
-fichier `.env`.
+## 2. Configuration
 
-## Configuration
+Copie le fichier `.env.example` vers `.env`.
 
-Copier le fichier d’exemple, puis y mettre votre token privé :
+Linux, macOS ou Git Bash :
 
 ```bash
 cp .env.example .env
 ```
 
-Contenu de `.env` :
+Windows (PowerShell) :
 
+```powershell
+Copy-Item .env.example .env
 ```
+
+Dans `.env`, renseigne le token privé fourni par ton enseignante :
+
+```dotenv
 CHIFOUMI_TOKEN=votre-token-prive
 ```
 
-- `CHIFOUMI_TOKEN` : token remis par l’enseignante. Ne jamais le partager ni
-  le mettre dans Git (le fichier `.env` est ignoré par Git).
+Ne partage pas ton token. Le fichier `.env` est ignoré par Git.
 
-Les variables d’environnement fonctionnent aussi sans fichier `.env`.
+## 3. Règles du challenge
 
-L’adresse de l’API est fixée dans `bot.js` par la constante `API_URL`.
+- Trois signes possibles : `rock` (pierre), `paper` (feuille), `scissors` (ciseaux).
+- Une seule soumission par manche, définitive.
+- Tu ne peux pas rejouer ton dernier signe.
+- Une manche dure 60 secondes.
+- Victoire : +1 point ; égalité : 0 ; défaite ou absence : -1.
+- Le signe du boss reste secret jusqu'à la fin de la manche.
 
-## Lancer le bot
+## 4. Développe ta stratégie
 
-```bash
-node bot.js
-```
-
-ou
-
-```bash
-npm start
-```
-
-Le bot interroge le serveur toutes les 2 secondes. À chaque nouvelle manche
-(60 secondes), il envoie un signe, puis attend la manche suivante.
-
-Exemple de sortie :
-
-```
-Serveur : https://chifoumi.formatrice-ia.fr
-[manche 30451234] signe joué : paper
-[manche 30451235] signe joué : rock
-```
-
-## Fichiers du projet
-
-- `strategy.js` : stratégie à modifier (`chooseSign`).
-- `bot.js` : boucle de jeu et mémorisation des manches.
-- `api.js` : appels au serveur (`apiRequest`, `getCurrentRound`, `submitSign`).
-- `bot.test.js` : tests de la stratégie.
-- `.env.example` : modèle de configuration.
-
-## Règles du jeu
-
-- Signes acceptés : `rock`, `paper`, `scissors`.
-- Une seule soumission par manche, et elle est définitive.
-- Interdit de rejouer son dernier signe.
-- Résultat contre le boss : victoire `+1`, égalité `0`, défaite ou absence `-1`.
-- Le signe du boss reste secret jusqu’à la fin de la manche.
-
-## Modifier la stratégie
-
-Toute la stratégie est dans `chooseSign` dans `strategy.js` :
+Ouvre `strategy.js` et modifie la fonction suivante :
 
 ```js
 function chooseSign(lastSign, random = Math.random) {
@@ -90,32 +64,71 @@ function chooseSign(lastSign, random = Math.random) {
 }
 ```
 
-- `lastSign` : votre dernier signe joué (`null` pour la première manche).
-- La fonction doit renvoyer `rock`, `paper` ou `scissors`, différent de `lastSign`.
+- `lastSign` : ton dernier signe joué depuis le lancement du bot (`null` au démarrage).
+- `allowedSigns(lastSign)` : liste des signes autorisés.
+- `random` : fonction aléatoire, égale à `Math.random` par défaut. Ce paramètre permet aussi de tester le comportement aléatoire.
 
-Remplacer le corps de cette fonction par votre propre stratégie.
-Le reste de `strategy.js` et les autres fichiers gèrent la boucle et les appels
-à l’API et peuvent rester tels quels.
+La stratégie fournie choisit un signe autorisé au hasard. Remplace son algorithme par le tien. Ta fonction doit toujours retourner un signe valide, différent du précédent.
 
-## API utilisée
+## 5. Lance ton bot
 
-- `GET /health` : vérifier que le serveur répond.
-- `GET /rules` : règles et barème.
-- `GET /rounds/current` : état de la manche en cours.
-- `POST /rounds/current/actions` : envoyer `{"sign":"rock"}` avec le token.
-- `GET /bots`, `GET /matches`, `GET /leaderboard` : données publiques.
+```bash
+npm start
+```
 
-Le signe du boss et les choix des autres participants ne sont jamais exposés
-avant la résolution de la manche.
+Le bot répète les étapes suivantes :
 
-## Tests
+1. Récupérer la manche en cours.
+2. Vérifier qu'elle est ouverte et qu'il n'a pas déjà joué.
+3. Choisir un signe avec ta stratégie.
+4. Envoyer le signe et mémoriser la manche et le signe joué.
+5. Attendre deux secondes avant de vérifier à nouveau.
+
+Exemple de sortie :
+
+```text
+Serveur : https://chifoumi.formatrice-ia.fr
+[manche 30451234] signe joué : paper
+[manche 30451235] signe joué : rock
+```
+
+Si le challenge n'a pas commencé ou si tu as déjà joué la manche, le bot continue à interroger le serveur sans afficher de nouveau message.
+
+Pour arrêter le bot, utilise **Ctrl+C**. Attention : au redémarrage, sa mémoire locale est réinitialisée.
+
+## 6. Tester
 
 ```bash
 npm test
 ```
 
-ou
+Les tests fournis vérifient la stratégie aléatoire initiale. Si tu modifies son comportement, certains tests peuvent devoir être adaptés. Le respect des règles du jeu reste obligatoire.
 
-```bash
-node --test
-```
+## Organisation du projet
+
+| Fichier | Rôle |
+| --- | --- |
+| `strategy.js` | Ton algorithme : fichier à modifier en priorité |
+| `bot.js` | Boucle de jeu et mémorisation |
+| `api.js` | Communication avec le serveur |
+| `bot.test.js` | Tests de la stratégie |
+| `.env.example` | Modèle de configuration |
+| `package.json` | Dépendances et commandes npm |
+
+## API
+
+L'adresse du serveur est définie dans `bot.js` : https://chifoumi.formatrice-ia.fr.
+
+| Méthode et route | Utilité |
+| --- | --- |
+| `GET /health` | Vérifier que le serveur répond |
+| `GET /rules` | Consulter les règles et le barème |
+| `GET /rounds/current` | Récupérer la manche en cours |
+| `POST /rounds/current/actions` | Envoyer un signe, par exemple `{"sign":"rock"}` |
+| `GET /bots` | Consulter les bots |
+| `GET /matches` | Consulter les matchs |
+| `GET /leaderboard` | Consulter le classement |
+
+Le client utilise le token pour authentifier ses appels. Le signe du boss et les choix des autres participants ne sont pas exposés avant la résolution de la manche.
+
+Les données historiques ne sont pas automatiquement transmises à `chooseSign` dans cette version du client.
