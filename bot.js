@@ -24,31 +24,10 @@ function chooseSign(lastSign, random = Math.random) {
 }
 
 async function playRound(baseUrl, token, round, session = {lastPlayedSign: null}) {
-    let sign = chooseSign(session.lastPlayedSign);
-
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-        try {
-            const result = await submitSign(baseUrl, token, sign);
-            session.lastPlayedSign = sign;
-            return {roundId: result.action.round_id, status: 'submitted', sign};
-        } catch (error) {
-            if (error.status === 409 && error.message.includes('previous played sign')) {
-                // Le serveur rappelle le dernier signe joué : on en choisit un autre.
-                session.lastPlayedSign = sign;
-                const choices = allowedSigns(sign);
-                sign = choices[Math.floor(Math.random() * choices.length)];
-                continue;
-            }
-
-            if (error.status === 409 && error.message.includes('already been submitted')) {
-                return {roundId: round.round_id, status: 'already-submitted'};
-            }
-
-            throw error;
-        }
-    }
-
-    throw new Error('Aucun signe autorisé n’a pu être soumis.');
+    const sign = chooseSign(session.lastPlayedSign);
+    const result = await submitSign(baseUrl, token, sign);
+    session.lastPlayedSign = sign;
+    return {roundId: result.action.round_id, status: 'submitted', sign};
 }
 
 async function run() {
@@ -80,12 +59,7 @@ async function run() {
                 const result = await playRound(baseUrl, token, round, session);
                 handledRoundId = round.round_id;
                 stoppedMessageShown = false;
-
-                if (result.status === 'submitted') {
-                    console.log(`[manche ${result.roundId}] signe joué : ${result.sign}`);
-                } else {
-                    console.log(`[manche ${result.roundId}] signe déjà envoyé pour cette manche.`);
-                }
+                console.log(`[manche ${result.roundId}] signe joué : ${result.sign}`);
             }
         } catch (error) {
             console.error('[erreur]', error.message);
