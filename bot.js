@@ -11,7 +11,11 @@ const {getCurrentRound, submitSign} = require('./api');
 const {chooseSign} = require('./strategy');
 
 const API_URL = 'https://chifoumi.formatrice-ia.fr';
-const POLL_INTERVAL_MS = 2000;
+const POLL_INTERVAL = 2000;
+
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 async function run() {
     const token = (process.env.CHIFOUMI_TOKEN || '').trim();
@@ -27,7 +31,7 @@ async function run() {
 
     console.log(`Serveur : ${API_URL}`);
 
-    for (;;) {
+    while (true) {
         try {
             const round = await getCurrentRound(API_URL, token);
 
@@ -50,15 +54,11 @@ async function run() {
             }
         }
 
-        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+        await sleep(POLL_INTERVAL);
     }
 }
 
-if (require.main === module) {
-    run().catch((error) => {
-        console.error(error.message);
-        process.exitCode = 1;
-    });
-}
-
-module.exports = {run};
+run().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+});

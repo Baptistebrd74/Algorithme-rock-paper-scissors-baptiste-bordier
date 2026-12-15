@@ -58,15 +58,14 @@ Ne partage pas ton token.
 Ouvre `strategy.js` et modifie la fonction suivante :
 
 ```js
-function chooseSign(lastSign, random = Math.random) {
+function chooseSign(lastSign) {
     const choices = allowedSigns(lastSign);
-    return choices[Math.floor(random() * choices.length)];
+    return choices[Math.floor(Math.random() * choices.length)];
 }
 ```
 
 - `lastSign` : ton dernier signe joué depuis le lancement du bot (`null` au démarrage).
 - `allowedSigns(lastSign)` : liste des signes autorisés.
-- `random` : fonction aléatoire, égale à `Math.random` par défaut. Ce paramètre permet aussi de tester le comportement aléatoire.
 
 La stratégie fournie choisit un signe autorisé au hasard. Remplace son algorithme par le tien. Ta fonction doit toujours retourner un signe valide, différent du précédent.
 
@@ -96,14 +95,6 @@ Si le challenge n'a pas commencé ou si tu as déjà joué la manche, le bot con
 
 Pour arrêter le bot, utilise **Ctrl+C**. Attention : au redémarrage, sa mémoire locale est réinitialisée.
 
-## 6. Tester
-
-```bash
-npm test
-```
-
-Les tests fournis vérifient la stratégie aléatoire initiale. Si tu modifies son comportement, certains tests peuvent devoir être adaptés. Le respect des règles du jeu reste obligatoire.
-
 ## Organisation du projet
 
 | Fichier | Rôle |
@@ -111,7 +102,6 @@ Les tests fournis vérifient la stratégie aléatoire initiale. Si tu modifies s
 | `strategy.js` | Ton algorithme : fichier à modifier en priorité |
 | `bot.js` | Boucle de jeu et mémorisation |
 | `api.js` | Communication avec le serveur |
-| `bot.test.js` | Tests de la stratégie |
 | `.env.example` | Modèle de configuration |
 | `package.json` | Dépendances et commandes npm |
 

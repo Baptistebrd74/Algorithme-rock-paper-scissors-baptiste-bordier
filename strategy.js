@@ -9,9 +9,9 @@ function allowedSigns(lastSign) {
 }
 
 // Point d'entrée de la stratégie : renvoyer un signe différent de lastSign.
-function chooseSign(lastSign, random = Math.random) {
+function chooseSign(lastSign) {
     const choices = allowedSigns(lastSign);
-    return choices[Math.floor(random() * choices.length)];
+    return choices[Math.floor(Math.random() * choices.length)];
 }
 
 module.exports = {SIGNS, allowedSigns, chooseSign};
