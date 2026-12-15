@@ -10,7 +10,6 @@ require('dotenv').config({path: path.join(__dirname, '.env'), quiet: true});
 const {getCurrentRound, submitSign} = require('./api');
 
 const SIGNS = ['rock', 'paper', 'scissors'];
-const DEFAULT_BASE_URL = 'https://chifoumi.formatrice-ia.fr';
 const POLL_INTERVAL_MS = 2000;
 
 function allowedSigns(lastSign) {
@@ -31,8 +30,12 @@ async function playRound(baseUrl, token, round, session = {lastPlayedSign: null}
 }
 
 async function run() {
-    const baseUrl = (process.env.CHIFOUMI_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
+    const baseUrl = (process.env.API_URL || '').trim().replace(/\/$/, '');
     const token = (process.env.CHIFOUMI_TOKEN || '').trim();
+
+    if (!baseUrl) {
+        throw new Error('API_URL est obligatoire (fichier .env ou variable d’environnement).');
+    }
 
     if (!token) {
         throw new Error('CHIFOUMI_TOKEN est obligatoire (fichier .env ou variable d’environnement).');

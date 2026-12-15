@@ -30,12 +30,11 @@ cp .env.example .env
 Contenu de `.env` :
 
 ```
-CHIFOUMI_BASE_URL=https://chifoumi.formatrice-ia.fr
+API_URL=https://chifoumi.formatrice-ia.fr
 CHIFOUMI_TOKEN=votre-token-prive
 ```
 
-- `CHIFOUMI_BASE_URL` : adresse du serveur (par défaut
-  `https://chifoumi.formatrice-ia.fr`).
+- `API_URL` : adresse de l’API (obligatoire, sans valeur par défaut).
 - `CHIFOUMI_TOKEN` : token remis par l’enseignante. Ne jamais le partager ni
   le mettre dans Git (le fichier `.env` est ignoré par Git).
 
