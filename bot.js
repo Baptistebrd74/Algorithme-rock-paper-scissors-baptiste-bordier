@@ -4,6 +4,7 @@
 // Node.js 18 ou plus récent. Une seule dépendance : dotenv.
 
 const path = require('node:path');
+const {setTimeout: sleep} = require('node:timers/promises');
 
 require('dotenv').config({path: path.join(__dirname, '.env'), quiet: true});
 
@@ -11,11 +12,6 @@ const {getCurrentRound, submitSign} = require('./api');
 const {chooseSign} = require('./strategy');
 
 const API_URL = 'https://chifoumi.formatrice-ia.fr';
-const POLL_INTERVAL = 2000;
-
-function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 async function run() {
     const token = (process.env.CHIFOUMI_TOKEN || '').trim();
@@ -54,7 +50,7 @@ async function run() {
             }
         }
 
-        await sleep(POLL_INTERVAL);
+        await sleep(2000);
     }
 }
 
