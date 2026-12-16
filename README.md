@@ -1,18 +1,25 @@
-# Chifoumi Challenge : client JavaScript
+# Chifoumi Challenge
 
-Développe ton propre algorithme de pierre-feuille-ciseaux pour affronter le boss du challenge.
+Développe un bot capable d'affronter le boss dans une partie de pierre-feuille-ciseaux. Le client JavaScript communique avec le serveur du challenge.
 
-Le client JavaScript gère les échanges avec le serveur. Concentre-toi sur ta stratégie dans `strategy.js`.
+## Règles du jeu
+
+- Les trois signes sont `rock` (pierre), `paper` (feuille) et `scissors` (ciseaux).
+- Une manche dure 60 secondes.
+- Tu ne peux jouer qu'une fois par manche et ton choix est définitif.
+- Tu ne peux pas rejouer le dernier signe que tu as joué.
+- Une victoire rapporte 1 point, une égalité 0 point, une défaite ou une absence retire 1 point.
+- Le signe du boss reste secret jusqu'à la fin de la manche.
 
 ## 1. Installation
 
-Installe Node.js (version 24 LTS recommandée, 18 minimum pour ce client), puis vérifie ton installation :
+Installe Node.js (version 18 minimum, version 24 LTS recommandée). Vérifie la version installée :
 
 ```bash
 node --version
 ```
 
-Clone le dépôt et installe sa seule dépendance, `dotenv` :
+Clone le dépôt, puis installe les dépendances :
 
 ```bash
 git clone https://github.com/SixCamille/chifoumapi-client.git
@@ -22,40 +29,50 @@ npm install
 
 ## 2. Configuration
 
-Copie le fichier `.env.example` vers `.env`.
+Crée un fichier `.env` à partir de `.env.example`.
 
-Linux, macOS ou Git Bash :
+Sous Linux, macOS ou Git Bash :
 
 ```bash
 cp .env.example .env
 ```
 
-Windows (PowerShell) :
+Sous Windows (PowerShell) :
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Dans `.env`, renseigne ton token privé :
+Renseigne ton jeton d'authentification (token) dans le fichier `.env` :
 
 ```dotenv
-CHIFOUMI_TOKEN=votre-token-prive
+CHIFOUMI_TOKEN=ton-token-prive
 ```
 
-Ne partage pas ton token.
+Ne partage pas ce jeton.
 
-## 3. Règles du challenge
+## 3. Lancement du bot
 
-- Trois signes possibles : `rock` (pierre), `paper` (feuille), `scissors` (ciseaux).
-- Une seule soumission par manche, définitive.
-- Tu ne peux pas rejouer ton dernier signe.
-- Une manche dure 60 secondes.
-- Victoire : +1 point ; égalité : 0 ; défaite ou absence : -1.
-- Le signe du boss reste secret jusqu'à la fin de la manche.
+```bash
+npm start
+```
 
-## 4. Développe ta stratégie
+Toutes les deux secondes, après le traitement de la requête précédente, le bot consulte la manche en cours. Si elle est ouverte et qu'il ne l'a pas encore jouée depuis son lancement, il choisit un signe et l'envoie au serveur.
 
-Ouvre `strategy.js` et modifie la fonction suivante :
+Lorsque le serveur accepte le signe, le bot mémorise le numéro de la manche et le signe joué.
+
+```text
+Serveur : https://chifoumi.formatrice-ia.fr
+[manche 30451234] signe joué : rock
+```
+
+Les erreurs renvoyées par l'API s'affichent dans le terminal.
+
+Pour arrêter le bot, utilise **Ctrl+C**. Les informations mémorisées localement sont perdues au redémarrage.
+
+## 4. Stratégie
+
+La fonction `chooseSign`, située dans `strategy.js`, détermine le signe à jouer :
 
 ```js
 function chooseSign(lastSign) {
@@ -63,60 +80,34 @@ function chooseSign(lastSign) {
 }
 ```
 
-- `lastSign` : ton dernier signe joué depuis le lancement du bot (`null` au démarrage).
+Le paramètre `lastSign` contient le dernier signe accepté par le serveur depuis le lancement du bot. Sa valeur initiale est `null`.
 
-La fonction joue actuellement pierre à chaque appel. Modifie-la pour définir ta stratégie. Elle doit retourner un signe valide, différent du précédent.
-
-## 5. Lance ton bot
-
-```bash
-npm start
-```
-
-Le bot répète les étapes suivantes :
-
-1. Récupérer la manche en cours.
-2. Vérifier qu'elle est ouverte et qu'il n'a pas déjà joué.
-3. Choisir un signe avec ta stratégie.
-4. Envoyer le signe et mémoriser la manche et le signe joué.
-5. Attendre deux secondes avant de vérifier à nouveau.
-
-Exemple de sortie après modification de ta stratégie :
-
-```text
-Serveur : https://chifoumi.formatrice-ia.fr
-[manche 30451234] signe joué : paper
-[manche 30451235] signe joué : rock
-```
-
-Si la manche n'est pas ouverte ou si le bot l'a déjà jouée depuis son lancement, il attend avant de consulter à nouveau le serveur.
-
-Pour arrêter le bot, utilise **Ctrl+C**. Attention : au redémarrage, sa mémoire locale est réinitialisée.
+Le bot joue systématiquement pierre. Modifie son algorithme pour respecter les règles du jeu et augmenter ses chances de victoire.
 
 ## Organisation du projet
 
 | Fichier | Rôle |
 | --- | --- |
-| `strategy.js` | Choix du signe à jouer |
-| `bot.js` | Boucle de jeu et mémorisation |
-| `api.js` | Communication avec le serveur |
+| `bot.js` | Boucle de jeu, mémorisation et gestion des erreurs |
+| `api.js` | Requêtes HTTP et traitement des réponses |
+| `strategy.js` | Choix du signe |
 | `.env.example` | Modèle de configuration |
 | `package.json` | Dépendances et commandes npm |
 
 ## API
 
-L'adresse du serveur est définie dans `bot.js` : https://chifoumi.formatrice-ia.fr.
+Adresse du serveur : https://chifoumi.formatrice-ia.fr
 
 | Méthode et route | Utilité |
 | --- | --- |
 | `GET /health` | Vérifier que le serveur répond |
-| `GET /rules` | Consulter les règles et le système de score |
+| `GET /rules` | Consulter les règles du jeu |
 | `GET /rounds/current` | Récupérer la manche en cours |
 | `POST /rounds/current/actions` | Envoyer un signe, par exemple `{"sign":"rock"}` |
 | `GET /bots` | Consulter les bots |
 | `GET /matches` | Consulter les matchs |
 | `GET /leaderboard` | Consulter le classement |
 
-Le client utilise le token pour authentifier ses appels. Le signe du boss et les choix des autres participants ne sont pas exposés avant la résolution de la manche.
+Le client transmet le jeton d'authentification dans l'en-tête HTTP `Authorization`. Le serveur ne révèle le signe du boss ni les choix des autres participants avant la résolution de la manche.
 
-La fonction `chooseSign` reçoit uniquement le dernier signe mémorisé par le client.
+Les données historiques ne sont pas transmises à la fonction `chooseSign`.
