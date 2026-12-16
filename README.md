@@ -1,4 +1,4 @@
-# Chifoumi Challenge : client étudiant
+# Chifoumi Challenge : client JavaScript
 
 Développe ton propre algorithme de pierre-feuille-ciseaux pour affronter le boss du challenge.
 
@@ -36,7 +36,7 @@ Windows (PowerShell) :
 Copy-Item .env.example .env
 ```
 
-Dans `.env`, renseigne le token privé que je t'ai fourni par message :
+Dans `.env`, renseigne ton token privé :
 
 ```dotenv
 CHIFOUMI_TOKEN=votre-token-prive
@@ -65,7 +65,7 @@ function chooseSign(lastSign) {
 
 - `lastSign` : ton dernier signe joué depuis le lancement du bot (`null` au démarrage).
 
-La stratégie fournie joue systématiquement pierre. Remplace son algorithme par le tien. Ta fonction doit toujours retourner un signe valide, différent du précédent.
+La fonction joue actuellement pierre à chaque appel. Modifie-la pour définir ta stratégie. Elle doit retourner un signe valide, différent du précédent.
 
 ## 5. Lance ton bot
 
@@ -89,7 +89,7 @@ Serveur : https://chifoumi.formatrice-ia.fr
 [manche 30451235] signe joué : rock
 ```
 
-Si le challenge n'a pas commencé ou si tu as déjà joué la manche, le bot continue à interroger le serveur sans afficher de nouveau message.
+Si la manche n'est pas ouverte ou si le bot l'a déjà jouée depuis son lancement, il attend avant de consulter à nouveau le serveur.
 
 Pour arrêter le bot, utilise **Ctrl+C**. Attention : au redémarrage, sa mémoire locale est réinitialisée.
 
@@ -97,7 +97,7 @@ Pour arrêter le bot, utilise **Ctrl+C**. Attention : au redémarrage, sa mémoi
 
 | Fichier | Rôle |
 | --- | --- |
-| `strategy.js` | Ton algorithme : fichier à modifier en priorité |
+| `strategy.js` | Choix du signe à jouer |
 | `bot.js` | Boucle de jeu et mémorisation |
 | `api.js` | Communication avec le serveur |
 | `.env.example` | Modèle de configuration |
@@ -110,7 +110,7 @@ L'adresse du serveur est définie dans `bot.js` : https://chifoumi.formatrice-ia
 | Méthode et route | Utilité |
 | --- | --- |
 | `GET /health` | Vérifier que le serveur répond |
-| `GET /rules` | Consulter les règles et le barème |
+| `GET /rules` | Consulter les règles et le système de score |
 | `GET /rounds/current` | Récupérer la manche en cours |
 | `POST /rounds/current/actions` | Envoyer un signe, par exemple `{"sign":"rock"}` |
 | `GET /bots` | Consulter les bots |
@@ -119,4 +119,4 @@ L'adresse du serveur est définie dans `bot.js` : https://chifoumi.formatrice-ia
 
 Le client utilise le token pour authentifier ses appels. Le signe du boss et les choix des autres participants ne sont pas exposés avant la résolution de la manche.
 
-Les données historiques ne sont pas automatiquement transmises à `chooseSign` dans cette version du client.
+La fonction `chooseSign` reçoit uniquement le dernier signe mémorisé par le client.
