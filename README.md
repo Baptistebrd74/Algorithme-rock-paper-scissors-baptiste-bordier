@@ -59,15 +59,13 @@ Ouvre `strategy.js` et modifie la fonction suivante :
 
 ```js
 function chooseSign(lastSign) {
-    const choices = allowedSigns(lastSign);
-    return choices[Math.floor(Math.random() * choices.length)];
+    return 'rock';
 }
 ```
 
 - `lastSign` : ton dernier signe joué depuis le lancement du bot (`null` au démarrage).
-- `allowedSigns(lastSign)` : liste des signes autorisés.
 
-La stratégie fournie choisit un signe autorisé au hasard. Remplace son algorithme par le tien. Ta fonction doit toujours retourner un signe valide, différent du précédent.
+La stratégie fournie joue systématiquement pierre. Remplace son algorithme par le tien. Ta fonction doit toujours retourner un signe valide, différent du précédent.
 
 ## 5. Lance ton bot
 
@@ -83,7 +81,7 @@ Le bot répète les étapes suivantes :
 4. Envoyer le signe et mémoriser la manche et le signe joué.
 5. Attendre deux secondes avant de vérifier à nouveau.
 
-Exemple de sortie :
+Exemple de sortie après modification de ta stratégie :
 
 ```text
 Serveur : https://chifoumi.formatrice-ia.fr
