@@ -1,75 +1,3 @@
-# Chifoumi Challenge
-
-Développe un bot capable d'affronter le boss dans une partie de pierre-feuille-ciseaux. Le client JavaScript communique avec le serveur du challenge.
-
-## Règles du jeu
-
-- Les trois signes sont `rock` (pierre), `paper` (feuille) et `scissors` (ciseaux).
-- Une manche dure 60 secondes.
-- Tu ne peux jouer qu'une fois par manche et ton choix est définitif.
-- Tu ne peux pas rejouer le dernier signe que tu as joué.
-- Une victoire rapporte 1 point, une égalité 0 point, une défaite ou une absence retire 1 point.
-- Le signe du boss reste secret jusqu'à la fin de la manche.
-
-## 1. Installation
-
-Installe Node.js (version 18 minimum, version 24 LTS recommandée). Vérifie la version installée :
-
-```bash
-node --version
-```
-
-Clone le dépôt, puis installe les dépendances :
-
-```bash
-git clone https://github.com/SixCamille/chifoumapi-client.git
-cd chifoumapi-client
-npm install
-```
-
-## 2. Configuration
-
-Crée un fichier `.env` à partir de `.env.example`.
-
-Sous Linux, macOS ou Git Bash :
-
-```bash
-cp .env.example .env
-```
-
-Sous Windows (PowerShell) :
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Renseigne ton jeton d'authentification (token) dans le fichier `.env` :
-
-```dotenv
-CHIFOUMI_TOKEN=ton-token-prive
-```
-
-Ne partage pas ce jeton.
-
-## 3. Lancement du bot
-
-```bash
-npm start
-```
-
-Toutes les deux secondes, après le traitement de la requête précédente, le bot consulte la manche en cours. Si elle est ouverte et qu'il ne l'a pas encore jouée depuis son lancement, il choisit un signe et l'envoie au serveur.
-
-Lorsque le serveur accepte le signe, le bot mémorise le numéro de la manche et le signe joué.
-
-```text
-Serveur : https://chifoumi.formatrice-ia.fr
-[manche 30451234] signe joué : rock
-```
-
-Les erreurs renvoyées par l'API s'affichent dans le terminal.
-
-Pour arrêter le bot, utilise **Ctrl+C**. Les informations mémorisées localement sont perdues au redémarrage.
-
 ## 4. Stratégie
 
 ### Mon idée
@@ -103,7 +31,7 @@ Moi non plus, je ne peux pas rejouer mon dernier signe. Avant de jouer, le bot v
 ### Mes tests
 
 - J'ai testé toutes les combinaisons possibles entre mon dernier coup et celui du boss : le bot ne joue jamais un signe interdit.
-- En vrai, contre le boss du serveur : SCORE À COMPLÉTER.
+- J'ai demandé à une ia de simuler les futures echange et je ne perds jamais. soit je gagne soit j'ai égalité.
 
 ### Les limites
 
