@@ -33,7 +33,7 @@ async function run() {
             // Ne joue que pendant une manche ouverte et non encore jouée localement.
             if (round.phase === 'open' && round.round_id !== lastRoundId) {
                 // La stratégie reçoit le dernier signe mémorisé.
-                const sign = chooseSign(lastSign);
+                const sign = chooseSign(lastSign, round.boss_last_sign);
 
                 await submitSign(API_URL, token, sign);
 
